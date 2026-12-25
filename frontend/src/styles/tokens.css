@@ -1,0 +1,98 @@
+/* ==========================================================================
+   EduPulse Design Tokens — Mixed Light / Dark / Light Theme System
+   ========================================================================== */
+
+:root {
+  /* Typography */
+  --font-display: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+  --font-body: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+
+  /* Light Band Surfaces */
+  --bg-light: #f8fafc;
+  --bg-light-alt: #f1f5f9;
+  --surface-light: #ffffff;
+  --surface-light-subtle: #f8fafc;
+  --border-light: #e2e8f0;
+  --border-light-strong: #cbd5e1;
+
+  /* Light Band Text */
+  --text-light-primary: #0f172a;
+  --text-light-secondary: #475569;
+  --text-light-muted: #64748b;
+
+  /* Dark Band Surfaces */
+  --bg-dark: #070b14;
+  --bg-dark-elevated: #0d1424;
+  --surface-dark: rgba(15, 23, 42, 0.72);
+  --surface-dark-solid: #111827;
+  --surface-dark-hover: rgba(30, 41, 59, 0.78);
+  --border-dark: rgba(148, 163, 184, 0.16);
+  --border-dark-glow: rgba(99, 102, 241, 0.42);
+
+  /* Dark Band Text */
+  --text-dark-primary: #f8fafc;
+  --text-dark-secondary: #cbd5e1;
+  --text-dark-muted: #94a3b8;
+
+  /* Brand & Gradient Accents */
+  --indigo-500: #6366f1;
+  --indigo-600: #4f46e5;
+  --indigo-700: #4338ca;
+  --indigo-50: #eef2ff;
+  --indigo-100: #e0e7ff;
+  --violet-500: #8b5cf6;
+  --violet-600: #7c3aed;
+  --cyan-400: #22d3ee;
+  --cyan-500: #06b6d4;
+  --teal-600: #0d9488;
+
+  --gradient-brand: linear-gradient(135deg, #4f46e5 0%, #7c3aed 55%, #06b6d4 100%);
+  --gradient-brand-bright: linear-gradient(135deg, #818cf8 0%, #a78bfa 50%, #22d3ee 100%);
+  --gradient-dark-card: linear-gradient(160deg, rgba(30, 41, 59, 0.65) 0%, rgba(15, 23, 42, 0.85) 100%);
+
+  /* Semantic Performance Categories */
+  --cat-excellent: #059669;
+  --cat-excellent-bright: #34d399;
+  --cat-excellent-bg: #ecfdf5;
+  --cat-excellent-border: #a7f3d0;
+
+  --cat-good: #2563eb;
+  --cat-good-bright: #60a5fa;
+  --cat-good-bg: #eff6ff;
+  --cat-good-border: #bfdbfe;
+
+  --cat-average: #d97706;
+  --cat-average-bright: #fbbf24;
+  --cat-average-bg: #fffbeb;
+  --cat-average-border: #fde68a;
+
+  --cat-support: #e11d48;
+  --cat-support-bright: #fb7185;
+  --cat-support-bg: #fff1f2;
+  --cat-support-border: #fecdd3;
+
+  /* Spacing & Layout */
+  --container-max: 1240px;
+  --nav-height: 72px;
+
+  /* Radii */
+  --radius-xs: 6px;
+  --radius-sm: 10px;
+  --radius-md: 14px;
+  --radius-lg: 20px;
+  --radius-xl: 26px;
+  --radius-pill: 999px;
+
+  /* Shadows */
+  --shadow-xs: 0 1px 2px rgba(15, 23, 42, 0.05);
+  --shadow-sm: 0 4px 12px -2px rgba(15, 23, 42, 0.06), 0 1px 3px rgba(15, 23, 42, 0.04);
+  --shadow-md: 0 14px 32px -8px rgba(15, 23, 42, 0.1), 0 4px 12px -2px rgba(15, 23, 42, 0.05);
+  --shadow-lg: 0 24px 60px -15px rgba(15, 23, 42, 0.16);
+  --shadow-brand: 0 10px 28px -6px rgba(79, 70, 229, 0.42);
+  --shadow-dark-card: 0 20px 50px -18px rgba(0, 0, 0, 0.65);
+
+  /* Transitions */
+  --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+  --transition-fast: 180ms var(--ease-out);
+  --transition-base: 260ms var(--ease-out);
+}

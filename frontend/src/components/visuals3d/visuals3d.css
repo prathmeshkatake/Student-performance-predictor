@@ -1,0 +1,211 @@
+/* ==========================================================================
+   3D Visuals — Pure CSS 3D Perspective Cube, Orbiting Rings & Canvas Chrome
+   ========================================================================== */
+
+.orb3d-scene {
+  position: relative;
+  width: 240px;
+  height: 240px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  perspective: 900px;
+}
+
+.orb3d-sm {
+  width: 196px;
+  height: 196px;
+  --cube-size: 76px;
+}
+
+.orb3d-md {
+  width: 240px;
+  height: 240px;
+  --cube-size: 94px;
+}
+
+.orb3d-core-glow {
+  position: absolute;
+  width: 140px;
+  height: 140px;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(99, 102, 241, 0.55), rgba(6, 182, 212, 0.25), transparent 72%);
+  filter: blur(22px);
+  animation: pulseGlow 4.8s ease-in-out infinite;
+}
+
+.orb3d-ring {
+  position: absolute;
+  border-radius: 50%;
+  border: 1.5px solid rgba(129, 140, 248, 0.45);
+  transform-style: preserve-3d;
+}
+
+.orb3d-ring-1 {
+  width: 92%;
+  height: 92%;
+  border-top-color: #22d3ee;
+  border-right-color: transparent;
+  animation: orbitRing1 11s linear infinite;
+}
+
+.orb3d-ring-2 {
+  width: 78%;
+  height: 78%;
+  border-color: rgba(167, 139, 250, 0.42);
+  border-bottom-color: #34d399;
+  animation: orbitRing2 8.5s linear infinite;
+}
+
+.orb3d-ring-3 {
+  width: 106%;
+  height: 106%;
+  border: 1px dashed rgba(34, 211, 238, 0.32);
+  animation: orbitRing3 16s linear infinite;
+}
+
+.orb3d-cube {
+  position: relative;
+  width: var(--cube-size);
+  height: var(--cube-size);
+  transform-style: preserve-3d;
+  animation: spinCube3d 14s linear infinite;
+}
+
+.orb3d-face {
+  position: absolute;
+  width: var(--cube-size);
+  height: var(--cube-size);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-family: var(--font-display);
+  font-size: 1.05rem;
+  font-weight: 800;
+  letter-spacing: 0.05em;
+  color: #f8fafc;
+  background: linear-gradient(145deg, rgba(79, 70, 229, 0.42), rgba(6, 182, 212, 0.25));
+  border: 1.5px solid rgba(165, 180, 252, 0.55);
+  border-radius: 14px;
+  backdrop-filter: blur(8px);
+  box-shadow: 0 0 22px rgba(99, 102, 241, 0.28) inset;
+}
+
+.face-front  { transform: translateZ(calc(var(--cube-size) / 2)); }
+.face-back   { transform: rotateY(180deg) translateZ(calc(var(--cube-size) / 2)); }
+.face-right  { transform: rotateY(90deg) translateZ(calc(var(--cube-size) / 2)); }
+.face-left   { transform: rotateY(-90deg) translateZ(calc(var(--cube-size) / 2)); }
+.face-top    { transform: rotateX(90deg) translateZ(calc(var(--cube-size) / 2)); }
+.face-bottom { transform: rotateX(-90deg) translateZ(calc(var(--cube-size) / 2)); }
+
+.orb3d-caption {
+  position: absolute;
+  bottom: -10px;
+  font-size: 0.68rem;
+  font-weight: 800;
+  letter-spacing: 0.14em;
+  color: #a5b4fc;
+  padding: 4px 11px;
+  border-radius: 999px;
+  background: rgba(15, 23, 42, 0.85);
+  border: 1px solid rgba(129, 140, 248, 0.35);
+}
+
+@keyframes spinCube3d {
+  0%   { transform: rotateX(-20deg) rotateY(0deg); }
+  50%  { transform: rotateX(22deg) rotateY(180deg); }
+  100% { transform: rotateX(-20deg) rotateY(360deg); }
+}
+
+@keyframes orbitRing1 {
+  from { transform: rotateX(68deg) rotateZ(0deg); }
+  to   { transform: rotateX(68deg) rotateZ(360deg); }
+}
+
+@keyframes orbitRing2 {
+  from { transform: rotateY(64deg) rotateX(25deg) rotateZ(0deg); }
+  to   { transform: rotateY(64deg) rotateX(25deg) rotateZ(-360deg); }
+}
+
+@keyframes orbitRing3 {
+  from { transform: rotateX(75deg) rotateY(-18deg) rotateZ(0deg); }
+  to   { transform: rotateX(75deg) rotateY(-18deg) rotateZ(360deg); }
+}
+
+/* Canvas 3D Graph Controls */
+.chart3d-controls {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.chart3d-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 5px 10px;
+  border-radius: 8px;
+  border: 1px solid rgba(148, 163, 184, 0.25);
+  background: rgba(255, 255, 255, 0.05);
+  color: #cbd5e1;
+  font-size: 0.74rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 160ms ease;
+}
+
+.chart3d-btn:hover,
+.chart3d-btn.is-active {
+  background: rgba(99, 102, 241, 0.22);
+  border-color: rgba(129, 140, 248, 0.55);
+  color: #ffffff;
+}
+
+.chart3d-canvas-wrap {
+  position: relative;
+  width: 100%;
+  border-radius: 14px;
+  overflow: hidden;
+  background: radial-gradient(circle at 50% 45%, rgba(30, 41, 59, 0.55), rgba(7, 11, 20, 0.85));
+  border: 1px solid rgba(148, 163, 184, 0.14);
+}
+
+.chart3d-canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+  cursor: grab;
+  touch-action: none;
+}
+
+.chart3d-canvas:active {
+  cursor: grabbing;
+}
+
+.chart3d-hint {
+  position: absolute;
+  bottom: 10px;
+  left: 12px;
+  font-size: 0.72rem;
+  color: #94a3b8;
+  background: rgba(7, 11, 20, 0.72);
+  padding: 4px 9px;
+  border-radius: 999px;
+  border: 1px solid rgba(148, 163, 184, 0.16);
+  pointer-events: none;
+}
+
+.chart3d-tooltip {
+  position: absolute;
+  pointer-events: none;
+  z-index: 10;
+  min-width: 158px;
+  background: rgba(15, 23, 42, 0.96);
+  border: 1px solid rgba(129, 140, 248, 0.42);
+  border-radius: 10px;
+  padding: 9px 12px;
+  color: #f8fafc;
+  font-size: 0.78rem;
+  box-shadow: 0 12px 28px rgba(0, 0, 0, 0.5);
+  backdrop-filter: blur(8px);
+}
