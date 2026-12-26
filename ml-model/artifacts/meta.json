@@ -1,0 +1,40 @@
+{
+  "version": "linear-1.0",
+  "author": "Prathmesh",
+  "dataset": "StudentPerformanceFactors.csv (synthetic, CC BY 4.0)",
+  "isSampleDemo": false,
+  "features": [
+    "studyHours",
+    "attendance",
+    "previousScore"
+  ],
+  "min": {
+    "studyHours": 1.0,
+    "attendance": 60.0,
+    "previousScore": 50.0
+  },
+  "max": {
+    "studyHours": 44.0,
+    "attendance": 100.0,
+    "previousScore": 100.0
+  },
+  "means": {
+    "studyHours": 20.0091,
+    "attendance": 79.9951,
+    "previousScore": 75.0343
+  },
+  "intercept": 42.0299,
+  "coefficients": {
+    "studyHours": 0.2874,
+    "attendance": 0.199,
+    "previousScore": 0.0475
+  },
+  "error90": 2.5436,
+  "metrics": {
+    "mae": 1.3296,
+    "rmse": 2.1346,
+    "r2": 0.6554,
+    "cvMae": 1.442
+  },
+  "note": "Practice test score is excluded because this dataset has no such column. Synthetic dataset: for learning and demo purposes only."
+}
