@@ -1,12 +1,16 @@
-import React, { useEffect, useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { useLocation, Link } from 'react-router-dom';
 import {
+  AlertTriangle,
   ArrowLeft,
   BarChart3,
+  BookOpen,
   Check,
   Copy,
+  Cpu,
   Download,
   FlaskConical,
+  HeartHandshake,
   History,
   Sliders,
   Sparkles,
@@ -28,6 +32,7 @@ import {
   loadPredictionHistory,
   clearPredictionHistory,
 } from '../utils/samplePredictor';
+import { predictWithApi } from '../services/api';
 import './PredictionResultsPage.css';
 
 export function PredictionResultsPage() {
@@ -45,36 +50,63 @@ export function PredictionResultsPage() {
   }, [location.state]);
 
   const [inputs, setInputs] = useState(initialSeed.data.inputs);
+  const [result, setResult] = useState(initialSeed.data);
   const [metaId, setMetaId] = useState(initialSeed.data.id);
   const [copied, setCopied] = useState(false);
   const [history, setHistory] = useState(() => loadPredictionHistory());
   const [isModified, setIsModified] = useState(false);
+  const [isUpdating, setIsUpdating] = useState(false);
+  const whatIfTimerRef = useRef(null);
 
   useEffect(() => {
     setInputs(initialSeed.data.inputs);
+    setResult(initialSeed.data);
     setMetaId(initialSeed.data.id);
     setIsModified(false);
     setHistory(loadPredictionHistory());
   }, [initialSeed]);
 
-  const result = useMemo(
-    () => runSamplePrediction(inputs, { id: metaId }),
-    [inputs, metaId]
-  );
+  useEffect(() => {
+    return () => {
+      if (whatIfTimerRef.current) clearTimeout(whatIfTimerRef.current);
+    };
+  }, []);
 
   const handleSlider = (key, value) => {
-    setInputs((prev) => ({ ...prev, [key]: Number(value) }));
+    const nextInputs = { ...inputs, [key]: Number(value) };
+    setInputs(nextInputs);
     setIsModified(true);
+
+    if (whatIfTimerRef.current) clearTimeout(whatIfTimerRef.current);
+
+    if (!result.isSampleDemo) {
+      setIsUpdating(true);
+      whatIfTimerRef.current = setTimeout(async () => {
+        const res = await predictWithApi(nextInputs);
+        if (res.ok) {
+          setResult({ ...res.data, id: metaId });
+        } else {
+          setResult(runSamplePrediction(nextInputs, { id: metaId }));
+        }
+        setIsUpdating(false);
+      }, 220);
+    } else {
+      setResult(runSamplePrediction(nextInputs, { id: metaId }));
+    }
   };
 
   const handleCopyReport = async () => {
+    const modeLabel = result.isSampleDemo ? 'DEMO MODE' : `LIVE ML (${result.modelVersion})`;
     const text = [
-      `EduPulse Sample Prediction (${result.id}) — DEMO MODE`,
-      `Predicted Score: ${result.predictedScore}/100 (Illustrative range ${result.range.min}–${result.range.max})`,
+      `EduPulse Prediction (${result.id}) — ${modeLabel}`,
+      `Predicted Score: ${result.predictedScore}/100 (Range ${result.range.min}–${result.range.max})`,
       `Category: ${result.category.label}`,
       `Inputs: ${result.inputs.studyHours} hrs/wk | ${result.inputs.attendance}% attendance | ${result.inputs.previousScore}% previous | ${result.inputs.practiceTestScore}% practice`,
-      `Note: Sample frontend estimate only; real ML model is planned.`,
-    ].join('\n');
+      result.encouragement ? `Encouragement: ${result.encouragement}` : '',
+      result.fact ? result.fact : '',
+    ]
+      .filter(Boolean)
+      .join('\n');
 
     try {
       await navigator.clipboard.writeText(text);
@@ -102,6 +134,7 @@ export function PredictionResultsPage() {
 
   const loadHistoryItem = (item) => {
     setInputs(item.inputs);
+    setResult(item);
     setMetaId(item.id);
     setIsModified(false);
     window.scrollTo({ top: 0, behavior: 'smooth' });
@@ -117,14 +150,20 @@ export function PredictionResultsPage() {
           <div className="results-top-bar">
             <div>
               <span className="section-eyebrow is-light">
-                <FlaskConical size={13} aria-hidden="true" />
-                Sample Prediction Result · {result.id}
+                {result.isSampleDemo ? (
+                  <FlaskConical size={13} aria-hidden="true" />
+                ) : (
+                  <Cpu size={13} aria-hidden="true" />
+                )}
+                {result.isSampleDemo ? 'Sample Demo Result' : `Live ML Prediction · ${result.modelVersion}`} · {result.id}
               </span>
               <h1 className="results-page-title">Performance Forecast &amp; Insights</h1>
               <p className="results-page-sub">
                 {initialSeed.isDefaultSample
                   ? 'Showing a default sample learner profile. Customize your own inputs anytime on the Prediction Form.'
-                  : 'Explore your simulated score, performance tier, and visual explanation below.'}
+                  : result.isSampleDemo
+                    ? 'Explore your simulated demo score, encouragement, learning fact, and visual explanation below.'
+                    : 'Predicted live by your trained scikit-learn Linear Regression model on FastAPI.'}
               </p>
             </div>
 
@@ -141,11 +180,33 @@ export function PredictionResultsPage() {
             </div>
           </div>
 
-          <DemoBanner
-            compact
-            title="Clearly Labeled Sample Output"
-            message="This score uses a deterministic frontend formula for UI demonstration—not a trained machine learning model."
-          />
+          {result.isSampleDemo ? (
+            <DemoBanner
+              compact
+              title="Demo Fallback Mode"
+              message="Start FastAPI on port 8000 to switch to live trained ML predictions."
+            />
+          ) : (
+            <DemoBanner
+              compact
+              title={`Live ML Model Active (${result.modelVersion})`}
+              message="Trained on synthetic StudentPerformanceFactors data for learning and encouragement—not for official grading."
+            />
+          )}
+
+          {result.warnings?.length > 0 && (
+            <div className="results-warnings-box" role="note">
+              <AlertTriangle size={17} aria-hidden="true" />
+              <div>
+                <strong>Model Notes:</strong>
+                <ul>
+                  {result.warnings.map((w) => (
+                    <li key={w}>{w}</li>
+                  ))}
+                </ul>
+              </div>
+            </div>
+          )}
         </div>
       </section>
 
@@ -185,7 +246,9 @@ export function PredictionResultsPage() {
                 <ScoreGaugeChart score={result.predictedScore} category={result.category} />
 
                 <div className="gauge-range-pill tabular">
-                  Illustrative demo band: <strong>{result.range.min} – {result.range.max}</strong> / 100
+                  {result.isSampleDemo ? 'Illustrative demo band' : '90% model error band'}:{' '}
+                  <strong>{result.range.min} – {result.range.max}</strong> / 100
+                  {isUpdating ? ' · updating…' : ''}
                 </div>
 
                 <p className="gauge-desc">{result.category.description}</p>
@@ -210,6 +273,7 @@ export function PredictionResultsPage() {
                     className="whatif-reset-btn"
                     onClick={() => {
                       setInputs(initialSeed.data.inputs);
+                      setResult(initialSeed.data);
                       setIsModified(false);
                     }}
                   >
@@ -289,6 +353,32 @@ export function PredictionResultsPage() {
           ================================================================ */}
       <section className="band band-compact band-light">
         <div className="container">
+          <div className="grid grid-2 results-visual-row">
+            {result.encouragement && (
+              <div className="results-callout is-encouragement">
+                <span className="callout-icon" aria-hidden="true">
+                  <HeartHandshake size={22} />
+                </span>
+                <div>
+                  <h3>Keep Going!</h3>
+                  <p>{result.encouragement}</p>
+                </div>
+              </div>
+            )}
+
+            {result.fact && (
+              <div className="results-callout is-fact">
+                <span className="callout-icon" aria-hidden="true">
+                  <BookOpen size={22} />
+                </span>
+                <div>
+                  <h3>Did You Know?</h3>
+                  <p>{result.fact}</p>
+                </div>
+              </div>
+            )}
+          </div>
+
           <div className="grid grid-2 results-visual-row">
             <FactorBreakdownList
               breakdown={result.breakdown}

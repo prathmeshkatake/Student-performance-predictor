@@ -138,6 +138,20 @@ export function getPerformanceCategory(score) {
   };
 }
 
+const LEARNING_FACTS = {
+  excellent: 'Fact: Explaining a concept out loud to someone else (the Feynman Technique) helps cement long-term mastery and exposes subtle gaps.',
+  good: 'Fact: Reviewing material in short sessions spread over several days (spaced repetition) outperforms cramming for long-term exam retention.',
+  average: 'Fact: Self-testing with practice questions improves recall significantly more than passively re-reading notes or highlighting chapters.',
+  support: 'Fact: Consistency beats marathon sessions—just 30–45 focused minutes a day with fewer distractions builds stronger momentum than occasional cramming.',
+};
+
+const ENCOURAGEMENT_MESSAGES = {
+  excellent: 'Outstanding effort! Protect your rest and share what works for you—teaching others deepens your own skill.',
+  good: "You're doing well and heading in the right direction. Focus on one small habit this week to level up.",
+  average: 'Keep going—your foundation is real. Small, steady improvements in practice tests and attendance add up quickly.',
+  support: "Don't be discouraged by a single number. This estimate is a guide to help you pick one easy win to start with today!",
+};
+
 export function generateRecommendations(inputs, breakdown) {
   const tips = [];
   const { studyHours, attendance, previousScore, practiceTestScore } = inputs;
@@ -309,6 +323,7 @@ export function runSamplePrediction(rawInputs, meta = {}) {
   return {
     id: meta.id || `DEMO-${Date.now().toString(36).toUpperCase().slice(-5)}`,
     timestamp: meta.timestamp || new Date().toISOString(),
+    modelVersion: 'sample-frontend-1.0',
     isSampleDemo: true,
     inputs,
     predictedScore,
@@ -318,6 +333,11 @@ export function runSamplePrediction(rawInputs, meta = {}) {
     breakdown,
     comparison,
     recommendations: generateRecommendations(inputs, breakdown),
+    encouragement: ENCOURAGEMENT_MESSAGES[category.key],
+    fact: LEARNING_FACTS[category.key],
+    warnings: [
+      'Backend API is not connected—showing a client-side sample estimate. Start FastAPI on port 8000 for live ML predictions.',
+    ],
   };
 }
 

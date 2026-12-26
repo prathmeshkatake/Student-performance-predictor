@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import {
   Clock,
@@ -10,6 +10,8 @@ import {
   Zap,
   ShieldCheck,
   History,
+  Cpu,
+  WifiOff,
 } from 'lucide-react';
 import { Button } from '../components/ui/Button';
 import { Card, Badge } from '../components/ui/Card';
@@ -25,6 +27,7 @@ import {
   savePredictionToHistory,
   loadPredictionHistory,
 } from '../utils/samplePredictor';
+import { fetchModelInfo, predictWithApi } from '../services/api';
 import './PredictionFormPage.css';
 
 const FIELD_ICONS = {
@@ -40,6 +43,18 @@ export function PredictionFormPage() {
   const [errors, setErrors] = useState({});
   const [touched, setTouched] = useState({});
   const [history] = useState(() => loadPredictionHistory());
+  const [submitting, setSubmitting] = useState(false);
+  const [apiInfo, setApiInfo] = useState(null);
+
+  useEffect(() => {
+    let active = true;
+    fetchModelInfo().then((info) => {
+      if (active) setApiInfo(info);
+    });
+    return () => {
+      active = false;
+    };
+  }, []);
 
   const handleChange = (name, nextValue) => {
     setValues((prev) => ({ ...prev, [name]: nextValue }));
@@ -67,7 +82,7 @@ export function PredictionFormPage() {
     setTouched({});
   };
 
-  const handleSubmit = (e) => {
+  const handleSubmit = async (e) => {
     e.preventDefault();
     const validationErrors = validateAllFields(values);
     setErrors(validationErrors);
@@ -82,7 +97,11 @@ export function PredictionFormPage() {
       return;
     }
 
-    const result = runSamplePrediction(values);
+    setSubmitting(true);
+    const apiResponse = await predictWithApi(values);
+    const result = apiResponse.ok ? apiResponse.data : runSamplePrediction(values);
+    setSubmitting(false);
+
     saveLatestPrediction(result);
     savePredictionToHistory(result);
     navigate('/results', { state: { prediction: result } });
@@ -96,16 +115,34 @@ export function PredictionFormPage() {
       <section className="band band-compact band-light pattern-grid-light">
         <div className="container">
           <PageHeader
-            eyebrow="Sample Prediction Input"
+            eyebrow={apiInfo?.modelLoaded ? `Live ML Connected · ${apiInfo.version}` : 'Prediction Input'}
             title="Predict Student Performance"
-            subtitle="Adjust the four key academic indicators below (using weekly study hours) to generate an instant sample prediction."
+            subtitle="Adjust the four key academic indicators below (using weekly study hours) to get your personalized forecast, encouragement, and learning fact."
+            actions={
+              apiInfo?.modelLoaded ? (
+                <Badge variant="excellent" icon={Cpu}>
+                  Live ML API Ready ({apiInfo.version})
+                </Badge>
+              ) : (
+                <Badge variant="slate" icon={WifiOff}>
+                  Backend Offline — Demo Fallback
+                </Badge>
+              )
+            }
           />
 
           <div className="predict-banner-wrap">
-            <DemoBanner
-              title="Simulated Prediction Only"
-              message="No data leaves your browser. Results are computed with a transparent weighted sample formula until the ML backend is built."
-            />
+            {apiInfo?.modelLoaded ? (
+              <DemoBanner
+                title="Live ML Backend Connected"
+                message={`Predictions come from your trained scikit-learn model (${apiInfo.version}) running on FastAPI. Trained on synthetic data for learning purposes only.`}
+              />
+            ) : (
+              <DemoBanner
+                title="Demo Fallback Active"
+                message="Start FastAPI (uvicorn app.main:app --reload) in backend/ to switch automatically to your live trained ML model."
+              />
+            )}
           </div>
 
           <div className="predict-layout">
@@ -152,8 +189,12 @@ export function PredictionFormPage() {
                 ))}
 
                 <div className="predict-form-actions">
-                  <Button type="submit" size="lg" icon={Sparkles}>
-                    Generate Sample Prediction
+                  <Button type="submit" size="lg" icon={Sparkles} disabled={submitting}>
+                    {submitting
+                      ? 'Predicting...'
+                      : apiInfo?.modelLoaded
+                        ? 'Predict with Live ML Model'
+                        : 'Generate Sample Prediction'}
                   </Button>
                   <Button type="button" variant="secondary" size="lg" icon={RotateCcw} onClick={handleReset}>
                     Reset
